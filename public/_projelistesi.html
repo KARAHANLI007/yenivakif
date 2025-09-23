@@ -1,7 +1,7 @@
 <section class="bg-white page-content-bg rounded-[15px] p-6 h-full flex flex-col">
     <div class="flex justify-between items-center mb-4">
         <h1 class="text-2xl font-bold">Proje Listesi</h1>
-        <button id="open-proje-modal-btn" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors shadow-sm flex items-center">
+        <button id="open-proje-modal-btn" class="bg-[#91776a] text-white px-4 py-2 rounded-lg hover:bg-[#574840] transition-colors shadow-sm flex items-center">
             <i class="fas fa-plus mr-2"></i>Yeni Proje Oluştur
         </button>
     </div>
@@ -9,9 +9,9 @@
     <div class="flex flex-col md:flex-row items-center gap-4 mb-6">
         <div class="relative w-full md:flex-1">
             <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-            <input type="text" placeholder="Proje adına veya liderine göre ara..." class="border border-gray-300 rounded-lg pl-10 pr-4 py-2 w-full focus:outline-none focus:ring-2 focus:ring-green-500">
+            <input type="text" placeholder="Proje adına veya liderine göre ara..." class="border border-gray-300 rounded-lg pl-10 pr-4 py-2 w-full focus:outline-none focus:ring-2 focus:ring-gray-400">
         </div>
-        <select class="border border-gray-300 rounded-lg px-3 py-2 w-full md:w-auto focus:outline-none focus:ring-2 focus:ring-green-500">
+        <select class="border border-gray-300 rounded-lg px-3 py-2 w-full md:w-auto focus:outline-none focus:ring-2 focus:ring-gray-400">
             <option>Tüm Durumlar</option>
             <option>Planlama</option>
             <option>Devam Ediyor</option>
@@ -33,14 +33,14 @@
                 </tr>
             </thead>
             <tbody class="divide-y">
-                <tr class="hover:bg-gray-50">
+                <tr class="hover:bg-gray-50" data-proje-id="proje-1">
                     <td class="p-3 font-bold">Kışlık Giysi Toplama Kampanyası</td>
                     <td class="p-3 text-sm text-gray-600">Ayşe Yılmaz</td>
                     <td class="p-3 text-sm text-gray-600">01.09.2025 - 30.11.2025</td>
                     <td class="p-3">
                         <div class="flex items-center gap-2">
                             <div class="w-full bg-gray-200 rounded-full h-2.5">
-                                <div class="bg-green-600 h-2.5 rounded-full" style="width: 75%"></div>
+                                <div class="bg-[#91776a] h-2.5 rounded-full" style="width: 75%"></div>
                             </div>
                             <span class="text-sm font-medium">75%</span>
                         </div>
@@ -53,9 +53,29 @@
                         <button class="text-gray-500 hover:text-red-600 p-2"><i class="fas fa-archive"></i></button>
                     </td>
                 </tr>
+                <tr class="hierarchy-row hidden">
+                    <td colspan="6" class="p-0">
+                        <div class="hierarchy-content bg-gray-50 border-t rounded-b-lg p-4">
+                            <div class="breadcrumb text-sm text-gray-600 mb-3 font-medium">
+                                Genel Merkez
+                            </div>
+                            <div class="hierarchy-container">
+                                <p class="text-gray-500 text-sm">Bir projeye tıklayınca hiyerarşi burada açılacak...</p>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>
+    <!-- Breadcrumb + Hiyerarşi -->
+<div class="mt-6 hidden">
+    <!-- Breadcrumb -->
+    <div id="breadcrumb" class="text-sm text-gray-600 mb-3 font-medium">
+      Genel Merkez
+    </div>
+  </div>
+  
 </section>
 
 <!-- Modal -->
@@ -112,7 +132,69 @@
         </div>
         <div class="flex justify-end items-center gap-3 p-5 border-t bg-gray-50 rounded-b-2xl">
             <button type="button" class="close-proje-modal-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300">İptal</button>
-            <button type="submit" form="add-proje-form" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">Kaydet</button>
+            <button type="submit" form="add-proje-form" class="bg-[#91776a] text-white px-4 py-2 rounded-lg hover:bg-[#574840]">Kaydet</button>
+        </div>
+    </div>
+</div>
+<!-- Info Modal -->
+<div id="info-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+    <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col">
+        <div class="flex justify-between items-center p-5 border-b">
+            <h2 class="text-xl font-semibold text-slate-700">Seviye Bilgileri</h2>
+            <button class="close-info-modal-btn text-gray-400 hover:text-gray-600"><i class="fas fa-times fa-lg"></i></button>
+        </div>
+        <div class="p-6 overflow-y-auto space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Seviye Adı</label>
+                <p id="info-level-name" class="mt-1 text-lg font-semibold"></p>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">İlerleme</label>
+                <div class="flex items-center gap-2 mt-1">
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div id="info-progress-bar" class="bg-[#91776a] h-2.5 rounded-full"></div>
+                    </div>
+                    <span id="info-progress-text" class="text-sm font-medium"></span>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Sorumlu</label>
+                <p id="info-responsible" class="mt-1 text-base"></p>
+            </div>
+        </div>
+        <div class="flex justify-end items-center gap-3 p-5 border-t bg-gray-50 rounded-b-2xl">
+            <button type="button" class="close-info-modal-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300">Kapat</button>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Modal -->
+<div id="edit-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50 hidden">
+    <div class="modal-content bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col">
+        <div class="flex justify-between items-center p-5 border-b">
+            <h2 class="text-xl font-semibold text-slate-700">Seviye Düzenle</h2>
+            <button class="close-edit-modal-btn text-gray-400 hover:text-gray-600"><i class="fas fa-times fa-lg"></i></button>
+        </div>
+        <div class="p-6 overflow-y-auto">
+            <form id="edit-level-form" class="space-y-4">
+                <input type="hidden" id="edit-level-name-hidden">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Seviye Adı</label>
+                    <input type="text" id="edit-level-name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 bg-gray-100" readonly>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">İlerleme (%)</label>
+                    <input type="number" id="edit-progress" min="0" max="100" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Sorumlu</label>
+                    <input type="text" id="edit-responsible" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                </div>
+            </form>
+        </div>
+        <div class="flex justify-end items-center gap-3 p-5 border-t bg-gray-50 rounded-b-2xl">
+            <button type="button" class="close-edit-modal-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300">İptal</button>
+            <button type="submit" form="edit-level-form" class="bg-[#91776a] text-white px-4 py-2 rounded-lg hover:bg-[#574840]">Kaydet</button>
         </div>
     </div>
 </div>
@@ -151,6 +233,278 @@ function initProjeListesi() {
             default: return 'bg-gray-100 text-gray-700';
         }
     }
+    const hierarchyData = {
+  "Kışlık Giysi Toplama Kampanyası": {
+    "Marmara Bölgesi": {
+      progress: 70,
+      responsible: "Can Yılmaz",
+      children: {
+        "İstanbul": {
+          progress: 80,
+          responsible: "Zeynep Demir",
+          children: {
+            "Kadıköy": {
+              progress: 90,
+              responsible: "Ali Can",
+              children: [
+                {
+                  name: "Mahalle 1",
+                  progress: 95,
+                  responsible: "Canan Erdem"
+                },
+                {
+                  name: "Mahalle 2",
+                  progress: 85,
+                  responsible: "Mehmet Yılmaz"
+                }
+              ]
+            },
+            "Beşiktaş": {
+              progress: 75,
+              responsible: "Ayşe Kaya",
+              children: [
+                {
+                  name: "Mahalle 1",
+                  progress: 80,
+                  responsible: "Elif Demir"
+                },
+                {
+                  name: "Mahalle 2",
+                  progress: 70,
+                  responsible: "Ozan Güneş"
+                }
+              ]
+            }
+          }
+        },
+        "Tekirdağ": {
+          progress: 60,
+          responsible: "Burak Toprak",
+          children: {
+            "Çorlu": {
+              progress: 65,
+              responsible: "Deniz Ak",
+              children: [
+                {
+                  name: "Mahalle 1",
+                  progress: 70,
+                  responsible: "Gökhan Kaya"
+                },
+                {
+                  name: "Mahalle 2",
+                  progress: 60,
+                  responsible: "Pınar Deniz"
+                }
+              ]
+            },
+            "Muratlı": {
+              progress: 55,
+              responsible: "Ebru Çelik",
+              children: [
+                {
+                  name: "Mahalle 1",
+                  progress: 58,
+                  responsible: "Cem Özdemir"
+                },
+                {
+                  name: "Mahalle 2",
+                  progress: 50,
+                  responsible: "Selin Ay"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "Akdeniz Bölgesi": {
+      progress: 50,
+      responsible: "Selma Güneş",
+      children: {
+        "Kahramanmaraş": {
+          progress: 45,
+          responsible: "Kerem Yıldız",
+          children: {
+            "Onikişubat": {
+              progress: 50,
+              responsible: "Gizem Mert",
+              children: [
+                {
+                  name: "Mahalle 1",
+                  progress: 55,
+                  responsible: "Berk Can"
+                },
+                {
+                  name: "Mahalle 2",
+                  progress: 48,
+                  responsible: "Eda Yılmaz"
+                }
+              ]
+            },
+            "Elbistan": {
+              progress: 40,
+              responsible: "Hakan Kara",
+              children: [
+                {
+                  name: "Mahalle 1",
+                  progress: 42,
+                  responsible: "Tuğçe Aksoy"
+                },
+                {
+                  name: "Mahalle 2",
+                  progress: 38,
+                  responsible: "Fırat Aydın"
+                }
+              ]
+            }
+          }
+        },
+        "Gaziantep": {
+          progress: 60,
+          responsible: "Yasemin Ay",
+          children: {
+            "Şehitkamil": {
+              progress: 65,
+              responsible: "Ozan Şimşek",
+              children: [
+                {
+                  name: "Mahalle 1",
+                  progress: 68,
+                  responsible: "Gamze Erdem"
+                },
+                {
+                  name: "Mahalle 2",
+                  progress: 62,
+                  responsible: "Deniz Kurt"
+                }
+              ]
+            },
+            "Nizip": {
+              progress: 55,
+              responsible: "Pınar Özkan",
+              children: [
+                {
+                  name: "Mahalle 1",
+                  progress: 57,
+                  responsible: "Emre Taş"
+                },
+                {
+                  name: "Mahalle 2",
+                  progress: 53,
+                  responsible: "Aslı Koç"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+};
+
+function renderHierarchy(hierarchyContainer, breadcrumb, path, data) {
+  hierarchyContainer.innerHTML = "";
+  breadcrumb.innerText = "Genel Merkez" + (path.length ? " > " + path.join(" > ") : "");
+
+  const list = document.createElement("ul");
+  list.className = "space-y-2";
+
+  if (Array.isArray(data)) {
+    // En alt seviye (mahalleler)
+    data.forEach(item => {
+      const li = document.createElement("li");
+      const mahalleName = item.name;
+      const progress = item.progress || 0;
+      const responsible = item.responsible || 'Bilinmiyor';
+
+      li.className = "p-2 bg-white border rounded cursor-default flex flex-col";
+      li.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-semibold">${mahalleName}</span>
+                    <div class="flex items-center gap-2">
+                        <button class="text-gray-500 hover:text-blue-600 p-1" onclick="event.stopPropagation(); openEditModal('${mahalleName}', ${progress}, '${responsible}');"><i class="fas fa-pencil-alt"></i></button>
+                        <button class="text-gray-500 hover:text-green-600 p-1" onclick="event.stopPropagation(); openInfoModal('${mahalleName}', ${progress}, '${responsible}');"><i class="fas fa-info-circle"></i></button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 w-full">
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div class="bg-[#91776a] h-2.5 rounded-full" style="width: ${progress}%"></div>
+                    </div>
+                    <span class="text-sm font-medium">${progress}%</span>
+                    <span class="text-sm text-gray-600 ml-2">Sorumlu: ${responsible}</span>
+                </div>
+            `;
+      list.appendChild(li);
+    });
+  } else {
+    // Alt seviye açılabilir
+    for (const key in data) {
+      const levelData = data[key];
+      const progress = levelData.progress || 0;
+      const responsible = levelData.responsible || 'Bilinmiyor';
+      const li = document.createElement("li");
+      li.className = "p-2 bg-white border rounded cursor-pointer hover:bg-gray-100 flex flex-col";
+      li.innerHTML = `
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-semibold">${key}</span>
+                    <div class="flex items-center gap-2">
+                        <button class="text-gray-500 hover:text-blue-600 p-1" onclick="event.stopPropagation(); openEditModal('${key}', ${progress}, '${responsible}');"><i class="fas fa-pencil-alt"></i></button>
+                        <button class="text-gray-500 hover:text-green-600 p-1" onclick="event.stopPropagation(); openInfoModal('${key}', ${progress}, '${responsible}');"><i class="fas fa-info-circle"></i></button>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 w-full">
+                    <div class="w-full bg-gray-200 rounded-full h-2.5">
+                        <div class="bg-[#91776a] h-2.5 rounded-full" style="width: ${progress}%"></div>
+                    </div>
+                    <span class="text-sm font-medium">${progress}%</span>
+                    <span class="text-sm text-gray-600 ml-2">Sorumlu: ${responsible}</span>
+                </div>
+            `;
+      li.onclick = () => renderHierarchy(hierarchyContainer, breadcrumb, [...path, key], levelData.children);
+      list.appendChild(li);
+    }
+  }
+
+  hierarchyContainer.appendChild(list);
+}
+
+function attachRowClickListeners() {
+    document.querySelectorAll("tbody tr[data-proje-id]").forEach(row => {
+        row.addEventListener("click", (event) => {
+            // Prevent event from bubbling up if a button inside the row is clicked
+            if (event.target.closest("button")) return;
+
+            const hierarchyRow = row.nextElementSibling;
+            if (hierarchyRow && hierarchyRow.classList.contains("hierarchy-row")) {
+                // Remove active-hierarchy from previously active row
+                document.querySelectorAll('tbody tr[data-proje-id]').forEach(r => r.classList.remove('active-hierarchy'));
+
+                hierarchyRow.classList.toggle("hidden");
+
+                if (!hierarchyRow.classList.contains("hidden")) {
+                    row.classList.add('active-hierarchy');
+                    const projeAdi = row.cells[0].innerText;
+                    currentProjeAdiForHierarchy = projeAdi; // Store the active project name
+                    const hierarchyContainer = hierarchyRow.querySelector(".hierarchy-container");
+                    const breadcrumb = hierarchyRow.querySelector(".breadcrumb");
+                    if (hierarchyData[projeAdi]) {
+                        renderHierarchy(hierarchyContainer, breadcrumb, [projeAdi], hierarchyData[projeAdi]);
+                    } else {
+                        hierarchyContainer.innerHTML = '<p class="text-gray-500 text-sm">Hiyerarşi bilgisi bulunamadı.</p>';
+                        breadcrumb.innerText = "Genel Merkez";
+                    }
+                } else {
+                    row.classList.remove('active-hierarchy');
+                    currentProjeAdiForHierarchy = ''; // Clear active project name
+                }
+            }
+        });
+    });
+}
+
+// Initial attachment of click listeners
+attachRowClickListeners();
 
     function attachEditButtons() {
         projeTable.querySelectorAll('tr').forEach(row => {
@@ -192,7 +546,9 @@ function initProjeListesi() {
             durumSpan.className = `rounded-full px-3 py-1 text-xs font-semibold ${getDurumClass(projeVerileri['proje-durum'])}`;
         } else {
             const newRow = document.createElement('tr');
+            const newProjeId = `proje-${Date.now()}`;
             newRow.classList.add('hover:bg-gray-50');
+            newRow.setAttribute('data-proje-id', newProjeId);
             newRow.innerHTML = `
                 <td class="p-3 font-bold">${projeVerileri['proje-adi']}</td>
                 <td class="p-3 text-sm text-gray-600">${projeVerileri['proje-lideri']}</td>
@@ -200,7 +556,7 @@ function initProjeListesi() {
                 <td class="p-3">
                     <div class="flex items-center gap-2">
                         <div class="w-full bg-gray-200 rounded-full h-2.5">
-                            <div class="bg-green-600 h-2.5 rounded-full" style="width: ${ilerlemeYuzde}%"></div>
+                            <div class="bg-[#91776a] h-2.5 rounded-full" style="width: ${ilerlemeYuzde}%"></div>
                         </div>
                         <span class="text-sm font-medium">${ilerlemeYuzde}%</span>
                     </div>
@@ -216,12 +572,148 @@ function initProjeListesi() {
                 </td>
             `;
             projeTable.appendChild(newRow);
+
+            const newHierarchyRow = document.createElement('tr');
+            newHierarchyRow.classList.add('hierarchy-row', 'hidden');
+            newHierarchyRow.innerHTML = `
+                <td colspan="6" class="p-0">
+                    <div class="hierarchy-content bg-gray-50 border-t rounded-b-lg p-4">
+                        <div class="breadcrumb text-sm text-gray-600 mb-3 font-medium">
+                            Genel Merkez
+                        </div>
+                        <div class="hierarchy-container">
+                            <p class="text-gray-500 text-sm">Bir projeye tıklayınca hiyerarşi burada açılacak...</p>
+                        </div>
+                    </div>
+                </td>
+            `;
+            projeTable.appendChild(newHierarchyRow);
+
             attachEditButtons();
+            attachRowClickListeners(); // Re-attach listeners for new rows
         }
 
         closeModal();
     });
 }
 
+function openInfoModal(levelName, progress, responsible) {
+    const infoModal = document.getElementById('info-modal');
+    document.getElementById('info-level-name').innerText = levelName;
+    document.getElementById('info-progress-bar').style.width = `${progress}%`;
+    document.getElementById('info-progress-text').innerText = `${progress}%`;
+    document.getElementById('info-responsible').innerText = responsible;
+    infoModal.classList.remove('hidden');
+}
+
+function closeInfoModal() {
+    document.getElementById('info-modal').classList.add('hidden');
+}
+
 initProjeListesi();
+
+const infoModal = document.getElementById('info-modal');
+const closeInfoModalBtns = document.querySelectorAll('.close-info-modal-btn');
+
+closeInfoModalBtns.forEach(btn => btn.addEventListener('click', closeInfoModal));
+infoModal.addEventListener('click', (e) => { if (e.target === infoModal) closeInfoModal(); });
+
+function findAndUpdateHierarchyData(data, path, newProgress, newResponsible) {
+    if (path.length === 0) return;
+
+    const keyToFind = path[0];
+    if (data[keyToFind]) {
+        if (path.length === 1) {
+            // This is the level to update
+            data[keyToFind].progress = newProgress;
+            data[keyToFind].responsible = newResponsible;
+        } else if (data[keyToFind].children) {
+            findAndUpdateHierarchyData(data[keyToFind].children, path.slice(1), newProgress, newResponsible);
+        }
+    }
+}
+
+let currentProjeAdiForHierarchy = ''; // To keep track of which project's hierarchy is open
+
+function openEditModal(levelName, progress, responsible) {
+    const editModal = document.getElementById('edit-modal');
+    document.getElementById('edit-level-name-hidden').value = levelName; // Store original level name for lookup
+    document.getElementById('edit-level-name').value = levelName;
+    document.getElementById('edit-progress').value = progress;
+    document.getElementById('edit-responsible').value = responsible;
+    editModal.classList.remove('hidden');
+}
+
+function closeEditModal() {
+    document.getElementById('edit-modal').classList.add('hidden');
+    document.getElementById('edit-level-form').reset();
+}
+
+const editModal = document.getElementById('edit-modal');
+const closeEditModalBtns = document.querySelectorAll('.close-edit-modal-btn');
+const editLevelForm = document.getElementById('edit-level-form');
+
+closeEditModalBtns.forEach(btn => btn.addEventListener('click', closeEditModal));
+editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEditModal(); });
+
+editLevelForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const levelName = document.getElementById('edit-level-name-hidden').value;
+    const newProgress = parseInt(document.getElementById('edit-progress').value);
+    const newResponsible = document.getElementById('edit-responsible').value;
+
+    // Find the current active project and its hierarchy data
+    const activeProjectRow = document.querySelector('tbody tr[data-proje-id].active-hierarchy');
+    if (activeProjectRow) {
+        const projeAdi = activeProjectRow.cells[0].innerText;
+        if (hierarchyData[projeAdi]) {
+            const hierarchyRow = activeProjectRow.nextElementSibling;
+            const currentBreadcrumbElement = hierarchyRow.querySelector(".breadcrumb");
+            const path = currentBreadcrumbElement.innerText.split(' > ').slice(1); // Remove "Genel Merkez"
+
+            let targetData = hierarchyData[projeAdi];
+            let currentPath = [projeAdi];
+            let foundLevel = false;
+
+            function traverseAndFind(data, currentPathArr) {
+                if (!data || typeof data !== 'object') return;
+
+                if (Array.isArray(data)) {
+                    // This is the mahalle level
+                    data.forEach(item => {
+                        if (item.name === levelName) {
+                            item.progress = newProgress;
+                            item.responsible = newResponsible;
+                            foundLevel = true;
+                            return;
+                        }
+                    });
+                } else {
+                    for (const key in data) {
+                        if (key === levelName) {
+                            data[key].progress = newProgress;
+                            data[key].responsible = newResponsible;
+                            foundLevel = true;
+                            return;
+                        }
+                        if (data[key].children) {
+                            traverseAndFind(data[key].children, [...currentPathArr, key]);
+                            if (foundLevel) return;
+                        }
+                    }
+                }
+            }
+            
+            traverseAndFind(hierarchyData[projeAdi], [projeAdi]);
+
+            // Re-render the hierarchy for the current project
+            const hierarchyContainer = hierarchyRow.querySelector(".hierarchy-container");
+            renderHierarchy(hierarchyContainer, currentBreadcrumbElement, [projeAdi], hierarchyData[projeAdi]);
+        }
+    }
+    
+    closeEditModal();
+});
 </script>
+
+

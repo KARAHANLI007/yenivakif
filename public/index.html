@@ -1,417 +1,1167 @@
 <!DOCTYPE html>
 <html lang="tr">
-<head>
-  <meta charset="UTF-8" />
-  <meta content="width=device-width, initial-scale=1" name="viewport" />
-  <title>Genç Hareket</title>
+  <head>
+    <meta charset="UTF-8" />
+    <meta content="width=device-width, initial-scale=1" name="viewport" />
+    <title>Genç Hareket</title>
 
-  <!-- Libs -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/flatpickr" defer></script>
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- Libs -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr" defer></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
-  <style>
-    html { font-size: 13px; }
-    html, body { height: 100vh; width: 100vw; margin: 0; font-family: 'Inter', sans-serif; background: linear-gradient(to top right, #f0f4f8, #e2e8f0, #d1d5db); color: #1E293B; }
-    ::-webkit-scrollbar { width: 6px; }
-    ::-webkit-scrollbar-thumb { background-color: #16A34A; border-radius: 3px; }
+    <style>
+      html {
+        font-size: 13px;
+      }
+      html,
+      body {
+        height: 100vh;
+        width: 100vw;
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background: #ffffff;
+        color: #1f2937;
+      }
+      :root { --brand: #574840; --brand-600: #4a3b34; }
+      
+      body.dark {
+        --brand: #242a417c;      /* darker accent in dark (blue-900) */
+        --brand-600: #16369e;  /* hover (blue-800) */
+      }
+      /* Global scrollbar styling */
+      html, body { scrollbar-width: thin; scrollbar-color: #a3a3a3 transparent; }
+      ::-webkit-scrollbar {
+        width: 4px;
+        height: 4px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background-color: #9aa0a6;
+        border-radius: 3px;
+      }
+      body.dark { scrollbar-color: #4b5563 transparent; }
+      body.dark ::-webkit-scrollbar-thumb {
+        background-color: #4b5563;
+      }
 
-    body.dark { background: linear-gradient(to top right, #1f2937, #374151, #4b5563); color: #d1d5db; }
-    body.dark #app-container, body.dark main>header, body.dark .page-content-bg { background-color: #1f2937 !important; }
-    body.dark aside#sidebar { background-color: #111827 !important; }
+      body.dark {
+        background: #1f2937;
+        color: #e5e7eb;
+      }
+      body.dark .page-content-bg {
+        background-color: #111827 !important;
+      }
+      body.dark aside#sidebar {
+        background-color: #0b0f14 !important;
+      }
 
-    /* Ayarlar paneli */
-    .offcanvas-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,.5); z-index:1040; opacity:0; transition: opacity .3s; pointer-events:none; }
-    .offcanvas-overlay.active { opacity:1; pointer-events:auto; }
-    #ayarlar-panel { position:fixed; top:0; right:-550px; width:550px; max-width:90%; height:100%; background:#f7f9fc; box-shadow:-5px 0 15px rgba(0,0,0,.1); z-index:1050; transition:right .4s cubic-bezier(.25,.46,.45,.94); display:flex; flex-direction:column; }
-    #ayarlar-panel.active { right:0; }
-    body.dark #ayarlar-panel { background:#111827; }
-    .panel-header { display:flex; justify-content:space-between; align-items:center; padding:1.25rem 1.5rem; background:white; border-bottom:1px solid #e2e8f0; }
-    body.dark .panel-header { background:#1f2937; border-bottom-color:#374151; }
-    .panel-title { font-size:1.25rem; font-weight:600; }
-    #ayarlar-panel-close-btn { font-size:2rem; line-height:1; background:none; border:none; cursor:pointer; }
-    .panel-body { padding:1.5rem; overflow-y:auto; flex-grow:1; }
-    #ayarlar-panel .form-group { margin-bottom:1.25rem; }
-    #ayarlar-panel .form-group label { display:block; font-weight:500; margin-bottom:.5rem; font-size:.9rem; }
-    .panel-footer { padding:1rem 1.5rem; background:white; border-top:1px solid #e2e8f0; text-align:right; }
-    body.dark .panel-footer { background:#1f2937; border-top-color:#374151; }
+      /* Sidebar küçültme */
+      #sidebar {
+        transition: all 0.3s ease-in-out;
+      }
+      #sidebar.w-16 {
+        width: 4rem;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+      }
+      #sidebar.w-16 .menu-text {
+        display: none;
+      }
+      #sidebar.w-16 .nav-link {
+        justify-content: center;
+      }
+      #sidebar.w-16 .logo-container img {
+        width: 2.5rem;
+      }
 
-    /* Header menu */
-    .header-menu { display:flex; gap:1rem; background:white; padding:0.5rem 1rem; border-bottom:1px solid #e2e8f0; border-radius:15px; margin-bottom:8px; }
-    .header-menu div { cursor:pointer; padding:0.5rem 0.75rem; font-weight:500; border-radius:0.5rem; transition:all .2s; }
-    .header-menu div:hover, .header-menu div.active { background:#16A34A; color:white; }
+      /* Ayarlar paneli */
+      .offcanvas-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1040;
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+      }
+      .offcanvas-overlay.active {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      #ayarlar-panel {
+        position: fixed;
+        top: 0;
+        right: -550px;
+        width: 550px;
+        max-width: 90%;
+        height: 100%;
+        background: #f5eee9;
+        box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        z-index: 1050;
+        transition: right 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        display: flex;
+        flex-direction: column;
+      }
+      #ayarlar-panel.active {
+        right: 0;
+      }
+      body.dark #ayarlar-panel {
+        background: #1a1411;
+      }
+      .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.25rem 1.5rem;
+        background: #ffffff;
+        border-bottom: 1px solid #e8ddd5;
+      }
+      body.dark .panel-header {
+        background: #111827;
+        border-bottom-color: #1f2937;
+      }
+      .panel-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+      #ayarlar-panel-close-btn {
+        font-size: 2rem;
+        line-height: 1;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+      .panel-body {
+        padding: 1.5rem;
+        overflow-y: auto;
+        flex-grow: 1;
+      }
+      #ayarlar-panel .form-group {
+        margin-bottom: 1.25rem;
+      }
+      #ayarlar-panel .form-group label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+      }
+      .panel-footer {
+        padding: 1rem 1.5rem;
+        background: #ffffff;
+        border-top: 1px solid #e8ddd5;
+        text-align: right;
+      }
+      body.dark .panel-footer {
+        background: #111827;
+        border-top-color: #1f2937;
+      }
 
-    /* Sidebar menu */
-    .nav-link { display:flex; align-items:center; gap:0.75rem; padding:0.5rem 1rem; border-radius:0.5rem; cursor:pointer; font-weight:500; transition:all .2s; }
-    .nav-link:hover { background:#ecfdf5; }
-    .nav-link.active { background:#16A34A; color:white; }
-    .submenu { padding-left:1.5rem; display:flex; flex-direction:column; gap:0.25rem; }
-  </style>
-</head>
+      /* Header menu */
+      .header-menu {
+        display: flex;
+        gap: 1rem;
+        background: #ffffff;
+        padding: 0.5rem 1rem;
+        border-bottom: 1px solid #e8ddd5;
+        border-left: 1px solid #e8ddd5;
+        border-radius: 15px;
+        margin-bottom: 8px;
+        overflow-x: auto; /* yatay scroll */
+        white-space: nowrap;
+      }
+      .header-menu div {
+        cursor: pointer;
+        padding: 0.5rem 0.75rem;
+        font-weight: 500;
+        border-radius: 0.5rem;
+        transition: all 0.2s;
+        flex: 0 0 auto;
+      }
+      .header-menu div:hover,
+      .header-menu div.active {
+        background: var(--brand);
+        color: #ffffff;
+      }
 
-<body class="flex items-center justify-center p-2">
-  <div id="app-container" class="flex flex-row gap-4 p-4 rounded-[20px] shadow bg-white w-full h-full max-h-[95%] max-w-[95%] overflow-hidden">
+      /* Sidebar menu */
+      .nav-link {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.5rem 1rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.2s;
+      }
+      .nav-link:hover {
+        background: #efecea;
+      }
+      .nav-link.active {
+        background: var(--brand);
+        color: white;
+      }
+      .submenu {
+        padding-left: 1.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
 
-    <!-- SIDEBAR -->
-    <aside id="sidebar" class="flex flex-col bg-[#eef2f5] rounded-[15px] w-64 flex-shrink-0 p-4 transition-all duration-300 ease-in-out">
-      <div class="logo-container mb-6 px-2">
-        <a href="#"><img src="footerLogoDikey.png" alt="Logo" class="w-40 h-auto"></a>
-      </div>
-      <ul class="main-menu flex flex-col gap-2" id="sidebar-menus"></ul>
+      /* Map hard-coded brand color usages to CSS variables */
+      .bg-\[\#574840\] { background-color: var(--brand) !important; }
+      .hover\:bg-\[\#574840\]:hover { background-color: var(--brand-600) !important; }
+      .text-\[\#574840\] { color: var(--brand) !important; }
+      [style*="color:#574840"] { color: var(--brand) !important; }
+      /* Also map the lighter coffee tone to the variable */
+      .bg-\[\#91776a\] { background-color: var(--brand) !important; }
+      .hover\:bg-\[\#91776a\]:hover { background-color: var(--brand-600) !important; }
 
-      <div class="mt-auto pt-4 border-t border-gray-300 dark:border-gray-700">
-        <a href="#" id="logout-btn" class="flex items-center gap-3 p-3 rounded-lg cursor-pointer text-red-500 font-semibold text-sm transition-all hover:bg-red-100 dark:hover:bg-red-900/30">
-          <i class="fas fa-sign-out-alt w-5 text-center"></i><span class="menu-text">Çıkış Yap</span>
-        </a>
-      </div>
-      <button id="sidebar-toggle" class="w-full p-2 bg-gray-200 hover:bg-gray-300 rounded-lg text-gray-700 mt-2 transition-colors">
-        <i class="fas fa-chevron-left"></i>
-      </button>
-    </aside>
+      /* Override legacy inline background colors to use brand (light mode) */
+      [style*="background:#574840"],
+      [style*="background: #574840"],
+      [style*="background-color:#574840"],
+      [style*="background-color: #574840"],
+      [style*="background:#91776a"],
+      [style*="background: #91776a"],
+      [style*="background-color:#91776a"],
+      [style*="background-color: #91776a"] {
+        background-color: var(--brand) !important;
+      }
 
-    <!-- MAIN -->
-    <main id="main-content" class="flex-1 flex flex-col gap-4 overflow-auto">
+      /* Reusable brand utility classes */
+      .btn-brand { background: var(--brand); color: #fff; }
+      .btn-brand:hover { background: var(--brand-600); }
+      .text-brand { color: var(--brand) !important; }
+      .link-brand { color: var(--brand); }
+      .link-brand:hover { color: var(--brand-600); text-decoration: underline; }
+      .border-brand { border-color: var(--brand) !important; }
+      .outline-brand:focus { outline: 2px solid var(--brand); outline-offset: 2px; }
+      .badge-brand { background: color-mix(in srgb, var(--brand) 15%, #fff); color: #111827; }
+      .badge-brand[data-variant="solid"] { background: var(--brand); color: #fff; }
+      .hover-text-brand:hover { color: var(--brand) !important; }
 
-      <!-- Yeşil banner -->
-      <section class="bg-[#16A34A] rounded-[15px] flex items-center justify-between p-3 gap-4 max-w-full">
-        <div class="flex flex-col gap-1">
-          <div class="bg-black/20 text-white text-xs rounded-lg inline-flex items-center gap-2 px-2 py-1 w-fit">
-            <i class="fas fa-calendar-alt"></i><span id="bannerDateTime">Tarih ve Saat</span>
-          </div>
-          <h2 class="text-white text-lg font-semibold leading-tight truncate">Hoş Geldiniz!</h2>
-          <p class="text-white text-sm truncate opacity-90">Genç Hareket Yönetim Paneli</p>
+      /* Bölge Yönetimi (scoped styles since partial styles are stripped) */
+      .bolgeyonetimi .container { max-width: min(1200px, 94vw); margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+      .bolgeyonetimi .header { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; border-bottom: 1px solid #e2e8f0; }
+      .bolgeyonetimi .header h1 { font-size: 1.5rem; }
+      .bolgeyonetimi .header p { color: #64748b; }
+      .bolgeyonetimi .add-button { background-color: #16a34a; color: white; border: none; border-radius: 6px; padding: 0.75rem 1.25rem; font-size: 0.9rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; transition: background-color 0.2s; }
+      .bolgeyonetimi .add-button:hover { background-color: #15803d; }
+      .bolgeyonetimi .data-table { width: 100%; border-collapse: collapse; }
+      .bolgeyonetimi .data-table th, .bolgeyonetimi .data-table td { text-align: left; padding: 1rem 1.5rem; border-bottom: 1px solid #e2e8f0; }
+      .bolgeyonetimi .data-table thead th { background-color: #f8fafc; font-size: 0.8rem; text-transform: uppercase; color: #64748b; }
+      .bolgeyonetimi .region-row { cursor: pointer; transition: background-color 0.2s; }
+      .bolgeyonetimi .region-row:hover { background-color: #f8fafc; }
+      .bolgeyonetimi .region-row .chevron { transition: transform 0.2s; }
+      .bolgeyonetimi .region-row.open .chevron { transform: rotate(90deg); }
+      .bolgeyonetimi .region-row .region-name { font-weight: 600; font-size: 1rem; }
+      .bolgeyonetimi .neighborhoods-container { display: none; }
+      .bolgeyonetimi .neighborhoods-container td { padding: 0; }
+      .bolgeyonetimi .neighborhoods-content { padding: 1rem 1.5rem 1.5rem 4rem; }
+      .bolgeyonetimi .neighborhoods-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+      .bolgeyonetimi .neighborhoods-header h4 { color: #64748b; }
+      .bolgeyonetimi .neighborhoods-header .add-button-small { color: #16a34a; font-weight: 600; background: none; border: none; cursor: pointer; }
+      .bolgeyonetimi .neighborhoods-list li { display: flex; justify-content: space-between; padding: 0.75rem 0; border-bottom: 1px solid #e2e8f0; }
+      .bolgeyonetimi .neighborhoods-list li:last-child { border-bottom: none; }
+      .bolgeyonetimi .actions button { background: none; border: none; cursor: pointer; color: #64748b; font-size: 0.9rem; margin-left: 1rem; }
+      .bolgeyonetimi .actions button:hover { color: #1e293b; }
+      .bolgeyonetimi .actions button.delete:hover { color: #ef4444; }
+      .bolgeyonetimi .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); display: none; align-items: center; justify-content: center; z-index: 1000; }
+      .bolgeyonetimi .modal-content { background: white; border-radius: 8px; width: min(92vw, 500px); max-width: 92vw; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+      .bolgeyonetimi .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; border-bottom: 1px solid #e2e8f0; }
+      .bolgeyonetimi .modal-header h2 { font-size: 1.25rem; }
+      .bolgeyonetimi .modal-body { padding: 1.5rem; }
+      .bolgeyonetimi .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; padding: 1rem 1.5rem; background-color: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px;}
+      .bolgeyonetimi .form-group { margin-bottom: 1.25rem; }
+      .bolgeyonetimi .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+      .bolgeyonetimi .form-group input { width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 1rem; }
+      .bolgeyonetimi .modal-button { border: none; border-radius: 6px; padding: 0.6rem 1.2rem; font-size: 0.9rem; font-weight: 600; cursor: pointer; }
+      .bolgeyonetimi .btn-secondary { background-color: white; border: 1px solid #e2e8f0; }
+      .bolgeyonetimi .btn-primary { background-color: #16a34a; color: white; }
+      
+      /* Additional Bölge Yönetimi styles for form elements */
+      .bolgeyonetimi .form-group input[type="number"] { width: 100%; padding: 0.75rem; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 1rem; }
+      .bolgeyonetimi .modal-button.btn-secondary { background-color: white; border: 1px solid #e2e8f0; color: #374151; }
+      .bolgeyonetimi .modal-button.btn-primary { background-color: #16a34a; color: white; border: none; }
+      .bolgeyonetimi .modal-button:hover { opacity: 0.9; }
+      .bolgeyonetimi .modal-footer { display: flex; justify-content: flex-end; gap: 0.75rem; padding: 1rem 1.5rem; background-color: #f8fafc; border-top: 1px solid #e2e8f0; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+
+      /* Dark mode fix for action bars and light backgrounds */
+      body.dark .border-t.bg-gray-50,
+      body.dark .border-t.bg-gray-100,
+      body.dark .border-t.bg-white,
+      body.dark .bg-gray-50.rounded-b-2xl,
+      body.dark .bg-gray-100.rounded-b-2xl,
+      body.dark .bg-white.rounded-b-2xl {
+        background-color: #111827 !important;
+        color: #e5e7eb !important;
+        border-top-color: #1f2937 !important;
+      }
+
+      /* Dark mode table row hover effects */
+      body.dark .hover\:bg-gray-50:hover { background-color: #1f2937 !important; }
+      
+      /* Dark mode styles for Bölge Yönetimi form elements */
+      body.dark .bolgeyonetimi .form-group input { background-color: #1f2937; border-color: #374151; color: #e5e7eb; }
+      body.dark .bolgeyonetimi .form-group input:focus { border-color: #4b5563; outline: none; }
+      body.dark .bolgeyonetimi .modal-button.btn-secondary { background-color: #374151; border-color: #4b5563; color: #e5e7eb; }
+      body.dark .bolgeyonetimi .modal-button.btn-primary { background-color: #16a34a; color: white; }
+      body.dark .bolgeyonetimi .modal-footer { background-color: #111827; border-top-color: #1f2937; }
+
+      /* Tailwind slate → neutral dark remap in dark mode */
+      body.dark .bg-slate-50 { background-color: #0b0f14 !important; color: #e5e7eb !important; }
+      body.dark .bg-slate-100 { background-color: #0f172a !important; color: #e5e7eb !important; }
+      body.dark .bg-slate-200 { background-color: #1f2937 !important; color: #e5e7eb !important; }
+      body.dark .border-slate-50,
+      body.dark .border-slate-100,
+      body.dark .border-slate-200,
+      body.dark .border-slate-300 { border-color: #374151 !important; }
+
+      /* --- Dark Mode Neutral Enhancements --- */
+      /* Header menu container in dark mode */
+      body.dark .header-menu {
+        background: #111827;
+        border-bottom-color: #1f2937;
+        border-left-color: #1f2937;
+      }
+      /* Header menu items default/hover in dark mode */
+      body.dark .header-menu div {
+        color: #e5e7eb;
+      }
+      body.dark .header-menu div:hover,
+      body.dark .header-menu div.active {
+        background: var(--brand);
+        color: #ffffff;
+      }
+
+      /* Buttons - generic dark mode treatment (brand buttons use .btn-brand) */
+      body.dark button {
+        background-color: #1f2937;
+        color: #e5e7eb;
+        border-color: #374151;
+      }
+      body.dark button:hover {
+        background-color: #374151;
+        color: #ffffff;
+      }
+
+      /* Inputs / selects / textareas */
+      body.dark input[type="text"],
+      body.dark input[type="email"],
+      body.dark input[type="number"],
+      body.dark input[type="password"],
+      body.dark select,
+      body.dark textarea {
+        background-color: #0f172a;
+        color: #e5e7eb;
+        border: 1px solid #374151;
+      }
+      body.dark input::placeholder,
+      body.dark textarea::placeholder {
+        color: #9ca3af;
+      }
+
+      /* Dropdowns / menus */
+      body.dark #notifications-dropdown,
+      body.dark #user-menu-dropdown {
+        background: #111827;
+        color: #e5e7eb;
+      }
+      body.dark #notifications-dropdown .border-b,
+      body.dark #notifications-dropdown .border-t,
+      body.dark #user-menu-dropdown .border-b,
+      body.dark #user-menu-dropdown .border-t {
+        border-color: #1f2937 !important;
+      }
+      body.dark #notifications-dropdown li:hover,
+      body.dark #user-menu-dropdown a:hover {
+        background: #1f2937 !important;
+        color: #e5e7eb !important;
+      }
+
+      /* Sidebar link hover in dark */
+      body.dark .nav-link:hover {
+        background: #0f172a;
+      }
+
+      /* Footer + link colors (Gizlilik Politikası) */
+      body.dark footer {
+        background: #111827 !important;
+        border-top-color: #1f2937 !important;
+        color: #94a3b8;
+      }
+      body.dark footer a {
+        color: var(--brand) !important;
+      }
+      body.dark footer a:hover {
+        text-decoration: underline;
+        color: var(--brand-600) !important;
+      }
+
+      /* Darken generic sections in dark mode */
+      body.dark section {
+        background-color: #111827;
+        border-color: #1f2937;
+        color: #e5e7eb;
+      }
+      /* Common container blocks inside sections */
+      body.dark section > div,
+      body.dark section .group,
+      body.dark section .card,
+      body.dark section .panel,
+      body.dark section .box {
+        background-color: #0f172a;
+        border-color: #1f2937;
+        color: #e5e7eb;
+      }
+      body.dark section .rounded,
+      body.dark section .rounded-md,
+      body.dark section .rounded-lg,
+      body.dark section .rounded-xl,
+      body.dark section .rounded-2xl {
+        background-color: #0f172a;
+      }
+      body.dark section h1,
+      body.dark section h2,
+      body.dark section h3,
+      body.dark section h4,
+      body.dark section h5,
+      body.dark section h6 {
+        color: #f3f4f6;
+      }
+      body.dark section p,
+      body.dark .text-muted {
+        color: #cbd5e1;
+      }
+      body.dark section a {
+        color: var(--brand);
+      }
+      body.dark section a:hover {
+        color: var(--brand-600);
+        text-decoration: underline;
+      }
+
+      /* Map light grays to neutral tones inside sections */
+      body.dark section .bg-gray-50 { background-color: #0b0f14; }
+      body.dark section .bg-gray-100 { background-color: #0f172a; }
+      body.dark section .bg-gray-200 { background-color: #1f2937; }
+      body.dark section .bg-gray-300 { background-color: #374151; }
+
+      body.dark section .border-gray-100,
+      body.dark section .border-gray-200,
+      body.dark section .border-gray-300 {
+        border-color: #1f2937 !important;
+      }
+
+      /* Explicit top border and rounded bottom bars in dark mode */
+      body.dark section .border-t { border-top-color: #1f2937 !important; }
+      body.dark section .bg-gray-50.rounded-b-2xl {
+        background-color: #0b0f14 !important;
+        color: #e5e7eb !important;
+      }
+
+      body.dark section .text-gray-800 { color: #f3f4f6 !important; }
+      body.dark section .text-gray-700 { color: #e5e7eb !important; }
+      body.dark section .text-gray-600 { color: #cbd5e1 !important; }
+
+      /* Improve contrast for borders in dark mode */
+      body.dark .border,
+      body.dark [class*="border-"] {
+        border-color: #4b5563 !important;
+      }
+
+      /* Ensure white surfaces adapt in dark mode */
+      body.dark .bg-white {
+        background-color: #0f172a !important;
+        color: #e5e7eb !important;
+      }
+      /* Explicitly handle common card containers inside sections */
+      body.dark section .bg-white.rounded-lg.shadow-sm,
+      body.dark section .bg-white.rounded-md.shadow-sm,
+      body.dark section .bg-white.rounded.shadow-sm {
+        background-color: #0f172a !important;
+        color: #e5e7eb !important;
+        border: 1px solid #1f2937;
+      }
+      body.dark .shadow-sm {
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
+      }
+      body.dark .text-black {
+        color: #f3f4f6 !important;
+      }
+      body.dark .text-gray-700 {
+        color: #e5e7eb !important;
+      }
+      body.dark .text-gray-500 {
+        color: #94a3b8 !important;
+      }
+
+      /* Primary brand button instance override */
+      body.dark button.bg-\[\#91776a\] {
+        background-color: var(--brand) !important;
+        color: #ffffff !important;
+      }
+
+      /* Focus visibility for interactive elements */
+      body.dark :focus-visible {
+        outline: 2px solid #334155;
+        outline-offset: 2px;
+      }
+
+      /* Modals / dialogs in dark mode */
+      body.dark [role="dialog"],
+      body.dark .modal,
+      body.dark .dialog,
+      body.dark .modal-content,
+      body.dark .dialog-panel {
+        background-color: #0f172a !important;
+        color: #e5e7eb !important;
+        border: 1px solid #1f2937 !important;
+      }
+      body.dark .modal-header,
+      body.dark .dialog-header {
+        background-color: #111827 !important;
+        border-bottom: 1px solid #1f2937 !important;
+        color: #f3f4f6 !important;
+      }
+      body.dark .modal-body,
+      body.dark .dialog-body {
+        background-color: #0f172a !important;
+        color: #e5e7eb !important;
+      }
+      body.dark .modal-footer,
+      body.dark .dialog-footer {
+        background-color: #111827 !important;
+        border-top: 1px solid #1f2937 !important;
+        color: #e5e7eb !important;
+      }
+      body.dark .modal a,
+      body.dark [role="dialog"] a { color: var(--brand) !important; }
+      body.dark .modal a:hover,
+      body.dark [role="dialog"] a:hover { color: var(--brand-600) !important; }
+      body.dark .modal .bg-white,
+      body.dark [role="dialog"] .bg-white { background-color: #0f172a !important; }
+      body.dark .modal .border,
+      body.dark [role="dialog"] .border { border-color: #1f2937 !important; }
+      /* Brighten headings inside modals */
+      body.dark .modal h1,
+      body.dark .modal h2,
+      body.dark .modal h3,
+      body.dark .modal h4,
+      body.dark .modal h5,
+      body.dark .modal h6,
+      body.dark [role="dialog"] h1,
+      body.dark [role="dialog"] h2,
+      body.dark [role="dialog"] h3,
+      body.dark [role="dialog"] h4,
+      body.dark [role="dialog"] h5,
+      body.dark [role="dialog"] h6 {
+        color: #f3f4f6 !important;
+      }
+
+      /* Global: lighten all borders in dark mode for better contrast */
+      body.dark .border,
+      body.dark [class*="border-"],
+      body.dark .border-t,
+      body.dark .border-b,
+      body.dark .border-l,
+      body.dark .border-r {
+        border-color: #4b5563 !important;
+      }
+      /* Align section-level borders with lighter tone */
+      body.dark section { border-color: #1f2937 !important; }
+      body.dark section .border-gray-100,
+      body.dark section .border-gray-200,
+      body.dark section .border-gray-300,
+      body.dark section .border-t {
+        border-color: #1f2937 !important;
+        border-top-color: #1f2937 !important;
+      }
+    </style>
+  </head>
+
+  <body class="w-screen h-screen">
+    <div
+      id="app-container"
+      class="flex flex-row w-screen h-screen overflow-hidden gap-0 p-0 bg-transparent"
+    >
+      <!-- SIDEBAR -->
+      <aside
+        id="sidebar"
+        class="flex flex-col bg-[#eef2f5] w-56 md:w-64 flex-shrink-0 p-4 transition-all duration-300 ease-in-out h-screen"
+      >
+        <div class="logo-container mb-6 px-2">
+          <a href="#"
+            ><img src="images/vkff_logo.png" alt="Logo" class="w-40 h-auto"
+          /></a>
         </div>
+        <ul class="main-menu flex flex-col gap-2" id="sidebar-menus"></ul>
 
-        <div class="flex items-center gap-3 bg-white/10 p-2 rounded-full">
-          <button id="fullscreen-btn" class="w-8 h-8 flex items-center justify-center text-white/80 hover:bg-white/20 rounded-full transition-colors"><i class="fa-solid fa-arrows-up-down-left-right"></i></button>
+        <div class="mt-auto pt-4 border-t border-gray-300 dark:border-gray-700">
+          <a
+            href="#"
+            id="logout-btn"
+            class="flex items-center gap-3 p-3 rounded-lg cursor-pointer text-red-500 font-semibold text-sm transition-all hover:bg-red-100 dark:hover:bg-red-900/30"
+          >
+            <i class="fas fa-sign-out-alt w-5 text-center"></i
+            ><span class="menu-text">Çıkış Yap</span>
+          </a>
+        </div>
+        <button
+          id="sidebar-toggle"
+          class="w-full p-2 bg-gray-200 hover:bg-gray-300 rounded-lg text-gray-700 mt-2 transition-colors"
+        >
+          <i class="fas fa-chevron-left"></i>
+        </button>
+      </aside>
 
-          <div class="relative">
-            <button id="notifications-btn" class="relative w-8 h-8 flex items-center justify-center text-white/80 hover:bg-white/20 rounded-full transition-colors">
-              <i class="fas fa-bell"></i>
-              <span class="absolute top-1 right-1 block w-2 h-2 bg-red-500 rounded-full"></span>
+      <!-- MAIN -->
+      <main id="main-content" class="flex-1 flex flex-col gap-4 overflow-auto h-screen p-2">
+        <!-- Yeşil banner -->
+        <section
+          class="bg-[#574840] rounded-[15px] flex flex-col md:flex-row md:items-center md:justify-between p-4 sm:p-5 md:p-3 gap-4 w-full"
+        >
+          <!-- Sol taraf -->
+          <div
+            class="flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-white/10 p-3 sm:p-2 rounded-2xl w-full md:w-auto"
+          >
+            <div
+              class="bg-black/20 text-white text-xs rounded-lg inline-flex items-center gap-2 px-2 py-1 w-fit"
+            >
+              <i class="fas fa-calendar-alt"></i>
+              <span id="bannerDateTime">Tarih ve Saat</span>
+            </div>
+            <h2 class="text-white text-lg font-semibold leading-tight truncate">
+              Hoş Geldiniz!
+            </h2>
+            <p class="text-white text-sm truncate opacity-90">
+              Genç Hareket Yönetim Paneli
+            </p>
+          </div>
+
+          <!-- Sağ taraf -->
+          <div
+            class="flex items-center gap-3 sm:gap-2 bg-white/10 p-3 sm:p-2 rounded-2xl w-full md:w-auto justify-between md:justify-end"
+          >
+            <button
+              id="fullscreen-btn"
+              class="w-9 h-9 flex items-center justify-center text-white/80 hover:bg-white/20 rounded-full transition-colors"
+            >
+              <i class="fa-solid fa-arrows-up-down-left-right"></i>
             </button>
-            <div id="notifications-dropdown" class="hidden absolute top-full right-0 mt-2 w-72 bg-white rounded-lg shadow-xl text-black z-10">
-              <div class="p-3 border-b font-semibold">Bildirimler</div>
-              <ul class="py-1">
-                <li class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm border-b">Yeni bir randevu talebi alındı.</li>
-              </ul>
-              <div class="p-2 text-center border-t"><a href="#" class="text-sm text-green-600 font-semibold">Tümünü Gör</a></div>
+
+            <div class="relative">
+              <button
+                id="notifications-btn"
+                class="relative w-9 h-9 flex items-center justify-center text-white/80 hover:bg-white/20 rounded-full transition-colors"
+              >
+                <i class="fas fa-bell"></i>
+                <span
+                  class="absolute top-1 right-1 block w-2 h-2 bg-red-500 rounded-full"
+                ></span>
+              </button>
+              <div
+                id="notifications-dropdown"
+                class="hidden absolute top-full right-0 mt-2 w-72 bg-white rounded-lg shadow-xl text-black z-10"
+              >
+                <div class="p-3 border-b font-semibold">Bildirimler</div>
+                <ul class="py-1">
+                  <li
+                    class="px-3 py-2 hover:bg-gray-100 cursor-pointer text-sm border-b"
+                  >
+                    Yeni bir randevu talebi alındı.
+                  </li>
+                </ul>
+                <div class="p-2 text-center border-t">
+                  <a href="#" class="text-sm" style="color:#574840; font-weight:600;"
+                <div class="p-2 text-center border-t">
+                  <a href="#" class="text-sm" style="color:#574840; font-weight:600;"
+                    >Tümünü Gör</a
+                  >
+                </div>
+              </div>
+            </div>
+
+            <button
+              id="theme-toggle"
+              class="w-9 h-9 flex items-center justify-center text-white/80 hover:bg-white/20 rounded-full transition-colors"
+            >
+              <i id="theme-icon" class="fas fa-moon"></i>
+            </button>
+
+            <div
+              id="user-menu-button"
+              class="relative flex items-center gap-2 cursor-pointer"
+            >
+              <div class="w-10 h-10 rounded-full bg-gray-200"></div>
+              <div class="flex flex-col pr-3 hidden md:flex overflow-hidden">
+                <span class="block truncate font-semibold text-white text-sm">
+                  test@example.com
+                </span>
+                <span class="text-xs text-cyan-200 truncate">Çevrimiçi</span>
+              </div>
+              <i class="fas fa-chevron-down text-white/70 text-xs"></i>
+
+              <div
+                id="user-menu-dropdown"
+                class="hidden absolute top-full right-0 mt-2 w-48 bg-white rounded-lg shadow-xl text-black z-20"
+              >
+                <ul class="py-1 text-sm text-gray-700">
+                  <li>
+                    <a
+                      href="#"
+                      id="ayarlar-btn"
+                      class="flex items-center gap-3 px-4 py-2 hover:bg-gray-100"
+                      ><i class="fas fa-cog w-4"></i> Ayarlar</a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="#"
+                      id="logout-link"
+                      class="flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-red-50"
+                      ><i class="fas fa-sign-out-alt w-4"></i> Çıkış Yap</a
+                    >
+                  </li>
+                </ul>
+              </div>
             </div>
           </div>
+        </section>
 
-          <button id="theme-toggle" class="w-8 h-8 flex items-center justify-center text-white/80 hover:bg-white/20 rounded-full transition-colors">
-            <i id="theme-icon" class="fas fa-moon"></i>
-          </button>
+        <!-- Dinamik Header Menüsü -->
+        <nav class="header-menu" id="header-menu"></nav>
 
-          <div id="user-menu-button" class="relative flex items-center gap-2 cursor-pointer">
-            <div class="w-10 h-10 rounded-full bg-gray-200"></div>
-            <div class="flex flex-col pr-3">
-              <span class="font-semibold text-white text-sm">test@example.com</span>
-              <span class="text-xs text-cyan-200">Çevrimiçi</span>
-            </div>
-            <i class="fas fa-chevron-down text-white/70 text-xs"></i>
-            <div id="user-menu-dropdown" class="hidden absolute top-full right-0 mt-2 w-48 bg-white rounded-lg shadow-xl text-black z-20">
-              <ul class="py-1 text-sm text-gray-700">
-                <li><a href="#" id="ayarlar-btn" class="flex items-center gap-3 px-4 py-2 hover:bg-gray-100"><i class="fas fa-cog w-4"></i> Ayarlar</a></li>
-                <li><a href="#" id="logout-link" class="flex items-center gap-3 px-4 py-2 text-red-600 hover:bg-red-50"><i class="fas fa-sign-out-alt w-4"></i> Çıkış Yap</a></li>
-              </ul>
-            </div>
-          </div>
+        <!-- İçerik Alanı -->
+        <div id="content-area" class="flex-1 overflow-y-auto p-1">
+          <div id="page-content"></div>
         </div>
-      </section>
 
-      <!-- Dinamik Header Menüsü -->
-      <div class="header-menu" id="header-menu"></div>
+        <footer
+          class="flex items-center justify-between p-4 text-sm text-gray-500 border-t bg-white border-gray-200 dark:border-gray-700"
+        >
+          <div>
+            <a
+              href="/gizlilik-politikasi.html"
+              target="_blank"
+              class="hover:underline text-green-600"
+              >Gizlilik Politikası</a
+            >
+          </div>
 
-      <!-- İçerik Alanı -->
-      <div id="content-area" class="flex-1 overflow-y-auto p-1">
-        <div id="page-content"></div>
+          <div>&copy; 2025 Avicenna Teknoloji. Tüm Hakları Saklıdır.</div>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Ayarlar Paneli -->
+    <div class="offcanvas-overlay" id="ayarlar-panel-overlay"></div>
+    <div id="ayarlar-panel">
+      <div class="panel-header">
+        <h3 class="panel-title">Ayarlar</h3>
+        <button
+          id="ayarlar-panel-close-btn"
+          class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white transition-colors"
+        >
+          &times;
+        </button>
       </div>
-<footer class="flex items-center justify-between p-4 text-sm text-gray-500 border-t bg-white border-gray-200 dark:border-gray-700">
-    <div>
-        <a href="/gizlilik-politikasi.html" target="_blank" class="hover:underline text-green-600">Gizlilik Politikası</a>
-    </div>
-
-    <div>
-        &copy; 2025 Avicenna Teknoloji. Tüm Hakları Saklıdır.
-    </div>
-</footer>
-    </main>
-  </div>
-
-  <!-- Ayarlar Paneli -->
-  <div class="offcanvas-overlay" id="ayarlar-panel-overlay"></div>
-  <div id="ayarlar-panel">
-    <div class="panel-header">
-      <h3 class="panel-title">Ayarlar</h3>
-      <button id="ayarlar-panel-close-btn" class="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white transition-colors">&times;</button>
-    </div>
-    <div class="panel-body">
-      <div class="form-group">
-        <label for="site-title">Site Başlığı</label>
-        <input type="text" id="site-title" class="w-full p-2 border rounded bg-gray-50 dark:bg-gray-700 dark:border-gray-600" value="Genç Hareket Yönetim Paneli">
+      <div class="panel-body">
+        <div class="form-group">
+          <label for="site-title">Site Başlığı</label>
+          <input
+            type="text"
+            id="site-title"
+            class="w-full p-2 border rounded bg-white"
+            value="Genç Hareket Yönetim Paneli"
+          />
+        </div>
+        <p class="text-sm text-gray-500 mt-4">Panel ayarları buradadır.</p>
       </div>
-      <p class="text-sm text-gray-500 mt-4">Panel ayarları burada yer alacaktır.</p>
+      <div class="panel-footer">
+        <button
+          class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 mr-2"
+          onclick="document.getElementById('ayarlar-panel-close-btn').click()"
+        >
+          Vazgeç
+        </button>
+        <button
+          class="bg-[#91776a] text-white px-4 py-2 rounded-lg hover:bg-[#574840]"
+        >
+          Değişiklikleri Kaydet
+        </button>
+      </div>
     </div>
-    <div class="panel-footer">
-      <button class="bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 mr-2" onclick="document.getElementById('ayarlar-panel-close-btn').click()">Vazgeç</button>
-      <button class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">Değişiklikleri Kaydet</button>
-    </div>
-  </div>
 
-  <!-- SCRIPT -->
-  <script>
-// Bu kodun tamamını kopyalayıp index.html'deki mevcut <script> bloğunun yerine yapıştırın.
-document.addEventListener('DOMContentLoaded', () => {
+    <!-- SCRIPT -->
 
-    const headerMenu = document.getElementById('header-menu');
-    const sidebarMenus = document.getElementById('sidebar-menus');
-    const pageContent = document.getElementById('page-content');
-
-    // Menü verisi
-    const menuData = {
-        'anasayfa': { 
-            title: 'Ana Sayfa', 
-            icon: 'fas fa-tachometer-alt',
-            submenus: [ 
-                { name: 'Dashboard', pageKey: 'anasayfa', icon: 'fas fa-chart-line' },
-                { name: 'Grafikler', pageKey: 'grafikler', icon: 'fas fa-chart-pie' } 
-            ] 
-        },
-        'uyeler': { 
-            title: 'Üye ve Gönüllü Yönetimi', 
-            icon: 'fas fa-users', 
-            submenus: [ 
-                { name: 'Üyeler', pageKey: 'uyelistesi', icon: 'fas fa-user-friends' },
-                { name: 'Gönüllüler', pageKey: 'gonullulistesi', icon: 'fas fa-hands-helping' } 
-            ] 
-        },
-        'etkinlikler': { 
-            title: 'Etkinlik Yönetimi', 
-            icon: 'fas fa-calendar-check', 
-            submenus: [ 
-                { name: 'Etkinlik Listesi', pageKey: 'etkinliklistesi', icon: 'fas fa-list-ul' },
-                { name: 'Etkinlik Takvimi', pageKey: 'etkinliktakvimi', icon: 'fas fa-calendar-alt' },
-                { name: 'Yeni Etkinlik Oluştur', pageKey: 'yenietkinlik', icon: 'fas fa-calendar-plus' }
-            ] 
-        },
-        'projeler': { 
-            title: 'Proje ve Faaliyet Yönetimi', 
-            icon: 'fas fa-tasks', 
-            submenus: [ 
-                { name: 'Proje Listesi', pageKey: 'projelistesi', icon: 'fas fa-folder-open' },
-                { name: 'Yeni Proje Oluştur', pageKey: 'yeniproje', icon: 'fas fa-folder-plus' },
-                { name: 'Faaliyet Raporları', pageKey: 'faaliyerraporları', icon: 'fas fa-chart-bar' }
-
-            ] 
-        },
-        'finans': { 
-            title: 'Finans Yönetimi', 
-            icon: 'fas fa-wallet', 
-            submenus: [ 
-                { name: 'Bağış Takibi', pageKey: 'bagistakibi', icon: 'fas fa-hand-holding-heart' },
-                { name: 'Gider Takibi', pageKey: 'gidertakibi', icon: 'fas fa-file-invoice-dollar' },
-                { name: 'Burs Yönetimi', pageKey: 'bursyonetimi', icon: 'fas fa-graduation-cap' },
-                { name: 'Finansal Raporlar', pageKey: 'finansalraporlar', icon: 'fas fa-file-alt' }
-            ] 
-        },
-          'Tanımlamalar': { 
-            title: 'Tanımlamalar', 
-            icon: 'fas fa-tachometer-alt',
-            submenus: [ 
-              { name: 'Kullanıcı Tanımları', pageKey: 'kullaniciyonetimi', icon: 'fas fa-user-cog' },
-                { name: 'Rol Tanımları', pageKey: 'rolyönetimi', icon: 'fas fa-user-cog' },
-                { name: 'Bölge Tanımları', pageKey: 'bölgeyonetimi', icon: 'fas fa-user-cog' }
-            ] 
-        },
-        'ayarlar': {
-            title: 'Ayarlar',
-            icon: 'fas fa-cogs',
-            submenus: [
-                { name: 'Genel Ayarlar', pageKey: 'genelayarlar', icon: 'fas fa-sliders-h' }
-               
-            ]
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        // ----------------------
+        // Tema renk uygulama
+        // ----------------------
+        function hexToDarker(hex, factor = 0.12) {
+          try {
+            const h = hex.replace('#', '');
+            const bigint = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+            let r = (bigint >> 16) & 255, g = (bigint >> 8) & 255, b = bigint & 255;
+            r = Math.max(0, Math.min(255, Math.floor(r * (1 - factor))));
+            g = Math.max(0, Math.min(255, Math.floor(g * (1 - factor))));
+            b = Math.max(0, Math.min(255, Math.floor(b * (1 - factor))));
+            const toHex = (v) => v.toString(16).padStart(2, '0');
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+          } catch {
+            return hex;
+          }
         }
-    };
 
-    // Header menü oluştur
-    Object.keys(menuData).forEach((key, idx) => {
-        const headerItem = document.createElement('div');
-        headerItem.textContent = menuData[key].title;
-        if(idx === 0) headerItem.classList.add('active');
+        function applyThemeColor(colorHex) {
+          // Do not change brand variables while in dark mode
+          if (document.body.classList.contains('dark')) return;
+          if (!colorHex || !/^#([0-9a-fA-F]{3}){1,2}$/.test(colorHex)) return;
+          const darker = hexToDarker(colorHex, 0.14);
+          document.documentElement.style.setProperty('--brand', colorHex);
+          document.documentElement.style.setProperty('--brand-600', darker);
+        }
 
-        headerItem.addEventListener('click', () => {
-            document.querySelectorAll('.header-menu div').forEach(d => d.classList.remove('active'));
-            headerItem.classList.add('active');
+        // LocalStorage'dan yükle
+        const savedThemeColor = localStorage.getItem('themeColor');
+        if (savedThemeColor) applyThemeColor(savedThemeColor);
 
-            sidebarMenus.innerHTML = '';
+        // Dinleme: Ayarlar sayfasından güncelleme
+        window.addEventListener('theme-color-updated', (e) => {
+          const newColor = e.detail;
+          if (newColor) {
+            try { localStorage.setItem('themeColor', newColor); } catch {}
+            // Only apply immediately if not in dark mode
+            if (!document.body.classList.contains('dark')) {
+              applyThemeColor(newColor);
+            }
+          }
+        });
+        const headerMenu = document.getElementById("header-menu");
+        const sidebarMenus = document.getElementById("sidebar-menus");
+        const pageContent = document.getElementById("page-content");
+
+        document.addEventListener("click", (e) => {
+          const pageLink = e.target.closest("[data-page]");
+          if (pageLink) {
+            e.preventDefault(); // linkin sayfayı yenilemesini engeller
+            const pageKey = pageLink.getAttribute("data-page");
+            if (pageKey) loadPage(pageKey);
+          }
+        });
+
+        // ----------------------
+        // Menü verileri
+        // ----------------------
+        const menuData = {
+          anasayfa: {
+            title: "Ana Sayfa",
+            icon: "fas fa-tachometer-alt",
+            submenus: [
+              { name: "Genel", pageKey: "anasayfa" },
+              { name: "Grafikler", pageKey: "grafikler" },
+            ],
+          },
+          uyeler: {
+            title: "Üye ve Gönüllü Yönetimi",
+            icon: "fas fa-users",
+            submenus: [
+              { name: "Üyeler", pageKey: "uyelistesi" },
+              { name: "Gönüllüler", pageKey: "gonullulistesi" },
+            ],
+          },
+          etkinlikler: {
+            title: "Etkinlik Yönetimi",
+            icon: "fas fa-calendar-check",
+            submenus: [
+              { name: "Etkinlik Listesi", pageKey: "etkinliklistesi" },
+              { name: "Etkinlik Takvimi", pageKey: "etkinliktakvimi" },
+              // { name: "Yeni Etkinlik Oluştur", pageKey: "yenietkinlik" },
+            ],
+          },
+          projeler: {
+            title: "Proje ve Faaliyet Yönetimi",
+            icon: "fas fa-tasks",
+            submenus: [
+              { name: "Proje Listesi", pageKey: "projelistesi" },
+              // { name: "Yeni Proje Oluştur", pageKey: "yeniproje" },
+              { name: "Faaliyet Raporları", pageKey: "faaliyerraporları" },
+            ],
+          },
+          finans: {
+            title: "Finans Yönetimi",
+            icon: "fas fa-wallet",
+            submenus: [
+              { name: "Bağış Takibi", pageKey: "bagistakibi" },
+              { name: "Gider Takibi", pageKey: "gidertakibi" },
+              { name: "Burs Yönetimi", pageKey: "bursyonetimi" },
+              { name: "Finansal Raporlar", pageKey: "finansalraporlar" },
+            ],
+          },
+          tanımlamalar: {
+            title: "Tanımlamalar",
+            icon: "fas fa-tachometer-alt",
+            submenus: [
+              { name: "Kullanıcı Tanımları", pageKey: "kullaniciyonetimi" },
+              { name: "Rol Tanımları", pageKey: "rolyönetimi" },
+              { name: "Bölge Tanımları", pageKey: "bölgeyonetimi" },
+            ],
+          },
+          ayarlar: {
+            title: "Ayarlar",
+            icon: "fas fa-cogs",
+            submenus: [{ name: "Genel Ayarlar", pageKey: "genelayarlar" }],
+          },
+        };
+
+        // ----------------------
+        // Sidebar menü oluştur
+        // ----------------------
+        Object.keys(menuData).forEach((key, idx) => {
+          const link = document.createElement("a");
+          link.className = "nav-link flex items-center";
+          link.href = "#";
+          link.innerHTML = `<i class="${menuData[key].icon} w-5 text-center"></i> <span class="menu-text">${menuData[key].title}</span>`;
+
+          link.addEventListener("click", (e) => {
+            e.preventDefault();
+            headerMenu.innerHTML = "";
+
             const submenus = menuData[key].submenus || [];
-
-            submenus.forEach(sm => {
-                const link = document.createElement('a');
-                link.className = 'nav-link flex items-center';
-                link.href = '#';
-                link.innerHTML = `<i class="${sm.icon} w-5 text-center"></i> <span class="menu-text">${sm.name}</span>`;
-                link.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    loadPage(sm.pageKey, link);
-                });
-                // Not: li elementi olmadan direkt a eklemek de çalışır, ancak sarmallamak daha iyi bir pratiktir.
-                // Şimdilik sizin kodunuza sadık kalıyoruz.
-                sidebarMenus.appendChild(link); 
+            submenus.forEach((sm) => {
+              const headerItem = document.createElement("div");
+              headerItem.textContent = sm.name;
+              headerItem.addEventListener("click", () => loadPage(sm.pageKey));
+              headerMenu.appendChild(headerItem);
             });
 
-            const firstSubmenuLink = sidebarMenus.querySelector('a');
-            if(firstSubmenuLink) {
-                firstSubmenuLink.click();
-            }
+            if (submenus[0]) loadPage(submenus[0].pageKey);
+
+            document
+              .querySelectorAll("#sidebar-menus a")
+              .forEach((a) => a.classList.remove("active"));
+            link.classList.add("active");
+          });
+
+          sidebarMenus.appendChild(link);
+
+          if (idx === 0) link.click();
         });
 
-        headerMenu.appendChild(headerItem);
-    });
+        // ----------------------
+        // Sayfa yükleme fonksiyonu
+        // ----------------------
+        async function loadPage(pageKey) {
+          // Remove page-specific classes from body
+          document.body.classList.remove('bolgeyonetimi');
+          
+          pageContent.innerHTML =
+            "<p class='p-4 text-gray-500'>Yükleniyor...</p>";
+          const fileName = "_" + pageKey + ".html";
 
-    // İlk header tıklama
-    if (document.querySelector('.header-menu div')) {
-        document.querySelector('.header-menu div').click();
-    }
-    
-   async function loadPage(pageKey, activeLink = null){
-    pageContent.innerHTML = "<p class='p-4 text-gray-500'>Yükleniyor...</p>";
+          try {
+            const response = await fetch(fileName);
+            if (!response.ok) throw new Error(`Dosya bulunamadı: ${fileName}`);
+            const rawHtml = await response.text();
+            let sanitizedHtml = rawHtml
+              // Remove outer wrappers and global styles from partials
+              .replace(/<\/(?:head|html|body)>/gi, '')
+              .replace(/<(?:head|html|body)[^>]*>/gi, '')
+              .replace(/<link[^>]+rel=["']stylesheet["'][^>]*>/gi, '')
+              // Prevent duplicate Chart.js or other global libs
+              .replace(/<script[^>]+src=["'][^"']*chart[^"']*["'][^>]*><\/script>/gi, '');
+              
+            // Keep styles for bölgeyonetimi page
+            if (pageKey !== 'bölgeyonetimi') {
+              sanitizedHtml = sanitizedHtml.replace(/<style[\s\S]*?<\/style>/gi, '');
+            }
+            pageContent.innerHTML = sanitizedHtml;
 
-    const fileName = "_" + pageKey + ".html";
-    try {
-        const response = await fetch(fileName);
-        if (!response.ok) {
-            throw new Error(`Dosya bulunamadı: ${fileName}`);
-        }
-        const html = await response.text();
-        pageContent.innerHTML = html;
+            // Scriptleri yeniden çalıştır (özellikleri koru ve yinelenen src'leri yükleme)
+            pageContent.querySelectorAll("script").forEach((oldScript) => {
+              const isExternal = !!oldScript.src;
+              if (isExternal) {
+                const srcUrl = oldScript.getAttribute("src");
+                if (document.querySelector(`script[src="${srcUrl}"]`)) {
+                  return;
+                }
+              }
 
-        // ---- Tüm script etiketlerini yeniden çalıştır ----
-        const oldScripts = pageContent.querySelectorAll("script");
-        oldScripts.forEach(oldScript => {
-            const newScript = document.createElement("script");
-            if (oldScript.src) {
-                // Harici JS dosyası
-                newScript.src = oldScript.src;
-            } else {
-                // Inline JS kodu
+              const newScript = document.createElement("script");
+              Array.from(oldScript.attributes).forEach((attr) => {
+                newScript.setAttribute(attr.name, attr.value);
+              });
+              if (!isExternal) {
                 newScript.textContent = oldScript.textContent;
+              }
+              document.body.appendChild(newScript);
+            });
+
+            switch (pageKey) {
+              case "grafikler":
+                initGrafikler();
+                break;
+              case "etkinliktakvimi":
+                initEtkinlikTakvimi();
+                break;
+              case "genelayarlar":
+                if (typeof initGenelAyarlar === 'function') {
+                  initGenelAyarlar();
+                }
+                break;
+              case "bölgeyonetimi":
+                // Add bolgeyonetimi class to body for CSS scoping
+                document.body.classList.add('bolgeyonetimi');
+                if (typeof initBolgeYonetimi === 'function') {
+                  initBolgeYonetimi();
+                }
+                break;
+              case "faaliyerraporları":
+                if (typeof initFaaliyetRaporlari === 'function') {
+                  initFaaliyetRaporlari();
+                }
+                break;
+              case "finansalraporlar":
+                initFinansalRaporlar();
+                break;
+              case "etkinliklistesi":
+                initEtkinlikListesi();
+                break;
+              case "bagistakibi":
+                initBagisTakibi();
+                break;
+              case "bursyonetimi": 
+                initBursYonetimi();
+                break;
+              case "gonullulistesi":
+                if (typeof initGonulluListesi === 'function') {
+                  initGonulluListesi();
+                }
+                break;
+              case "uyelistesi":
+                initUyeListesi();
+                break; //
             }
-            document.body.appendChild(newScript).remove();
-        });
-        // --------------------------------------------------
-
-        if(activeLink){
-            document.querySelectorAll('.nav-link').forEach(a => a.classList.remove('active'));
-            activeLink.classList.add('active');
+          } catch (err) {
+            console.error(err);
+            pageContent.innerHTML = `<div class='p-4 bg-red-100 text-red-700 rounded-lg'>Sayfa yüklenemedi. Konsolu kontrol edin.</div>`;
+          }
         }
-    } catch(error) {
-        console.error("Sayfa yükleme hatası:", error);
-        pageContent.innerHTML=`<div class='p-4 bg-red-100 text-red-700 rounded-lg'>Sayfa yüklenemedi. Detaylar için konsolu kontrol edin.</div>`;
-    }
-    if (pageKey === "grafikler") {
-    initGrafikler();
-}
-if (pageKey === "etkinliktakvimi") {
-    initEtkinlikTakvimi();
-}
-if (pageKey === "uyelistesi") {
-    initUyeListesi();
-}
-if (pageKey === "gonullulistesi") {
-    initGonulluListesi(); 
-}
-if (pageKey === "bagistakibi") {
-    initBagisTakibi();
-}   
-if (pageKey === "gidertakibi") {
-    initGiderTakibi();
-}
-if (pageKey === "bursyonetimi") {
-    initBursYonetimi();
-}
-if (pageKey === "kullaniciyonetimi") {
-    initKullaniciYonetimi();
-}
-if (pageKey === "rolyönetimi") {
-    initRolYonetimi();  
-}
-if (pageKey === "bölgeyonetimi") {
-    initBolgeYonetimi();  
-}
-if (pageKey === "yenietkinlik") {
-    initYeniEtkinlik();
-    }
-if (pageKey === "yeniproje") {
-    initYeniProje();
-    } 
-if (pageKey === "genelayarlar") {
-    initGenelAyarlar();
-    }
-    if (pageKey === "projelistesi") {
-    initProjeListesi();
-    }
-    if (pageKey === "faaliyerraporları") {
-    initFaaliyetRaporlari();
-    }
-if (pageKey === "finansalraporlar") {
-    initFinansalRaporlar();
-    }
-    if (pageKey === "etkinliklistesi") {
-    initEtkinlikListesi();
-    }
-  
-    }
-    // Banner tarih
-    document.getElementById('bannerDateTime').textContent =
-        new Date().toLocaleString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 
-    // Sidebar toggle
-    const sidebarToggleBtn = document.getElementById('sidebar-toggle');
-    sidebarToggleBtn.addEventListener('click', () => document.getElementById('sidebar').classList.toggle('w-16')); // w-64 idi, w-16 daha iyi bir daraltma olabilir.
+        // ----------------------
+        // Banner tarih
+        // ----------------------
+        document.getElementById("bannerDateTime").textContent =
+          new Date().toLocaleString("tr-TR", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          });
 
-    // Tema toggle
-    const themeToggle = document.getElementById('theme-toggle');
-    const themeIcon = document.getElementById('theme-icon');
-    themeToggle.addEventListener('click', () => {
-        document.body.classList.toggle('dark');
-        themeIcon.className = document.body.classList.contains('dark') ? 'fas fa-sun' : 'fas fa-moon';
-    });
+        // ----------------------
+        // Sidebar toggle
+        // ----------------------
+        document
+          .getElementById("sidebar-toggle")
+          ?.addEventListener("click", () =>
+            document.getElementById("sidebar").classList.toggle("w-16")
+          );
 
-    // Fullscreen
-    const fullscreenBtn = document.getElementById('fullscreen-btn');
-    fullscreenBtn.addEventListener('click', () => {
-        if(!document.fullscreenElement) document.documentElement.requestFullscreen();
-        else if (document.exitFullscreen) document.exitFullscreen();
-    });
+        // ----------------------
+        // Tema toggle
+        // ----------------------
+        const themeToggle = document.getElementById("theme-toggle");
+        const themeIcon = document.getElementById("theme-icon");
+        themeToggle?.addEventListener("click", () => {
+          const willBeDark = !document.body.classList.contains('dark');
+          document.body.classList.toggle("dark");
+          themeIcon.className = willBeDark ? "fas fa-sun" : "fas fa-moon";
+          if (willBeDark) {
+            // Entering dark: enforce default brand in CSS variables (handled by CSS), do not apply saved color
+            // No-op here; CSS overrides take effect automatically
+          } else {
+            // Leaving dark: re-apply saved theme color if any
+            const saved = localStorage.getItem('themeColor');
+            if (saved) applyThemeColor(saved);
+          }
+        });
 
-    // User menu
-    const userMenuBtn = document.getElementById('user-menu-button');
-    const userMenuDropdown = document.getElementById('user-menu-dropdown');
-    userMenuBtn.addEventListener('click', (e)=> {
-        e.stopPropagation();
-        userMenuDropdown.classList.toggle('hidden');
-    });
-    document.addEventListener('click', ()=> userMenuDropdown.classList.add('hidden'));
+        // ----------------------
+        // Fullscreen
+        // ----------------------
+        document
+          .getElementById("fullscreen-btn")
+          ?.addEventListener("click", () => {
+            if (!document.fullscreenElement)
+              document.documentElement.requestFullscreen();
+            else if (document.exitFullscreen) document.exitFullscreen();
+          });
 
-    // Ayarlar paneli
-    const ayarlarBtn = document.getElementById('ayarlar-btn');
-    const ayarlarPanel = document.getElementById('ayarlar-panel');
-    const ayarlarOverlay = document.getElementById('ayarlar-panel-overlay');
-    const ayarlarCloseBtn = document.getElementById('ayarlar-panel-close-btn');
+        // ----------------------
+        // User menu
+        // ----------------------
+        const userMenuBtn = document.getElementById("user-menu-button");
+        const userMenuDropdown = document.getElementById("user-menu-dropdown");
+        userMenuBtn?.addEventListener("click", (e) => {
+          e.stopPropagation();
+          userMenuDropdown.classList.toggle("hidden");
+        });
+        document.addEventListener("click", () =>
+          userMenuDropdown?.classList.add("hidden")
+        );
+      });
 
-    function openAyarlar() { ayarlarPanel.classList.add('active'); ayarlarOverlay.classList.add('active'); }
-    function closeAyarlar() { ayarlarPanel.classList.remove('active'); ayarlarOverlay.classList.remove('active'); }
+      // ----------------------
+      // Global init fonksiyonları
+      // ----------------------
+      function initEtkinlikTakvimi() {
+        const calendarEl = document.getElementById("calendar");
+        if (!calendarEl || typeof FullCalendar === "undefined") return;
 
-    if (ayarlarBtn) ayarlarBtn.addEventListener('click', openAyarlar);
-    if (ayarlarOverlay) ayarlarOverlay.addEventListener('click', closeAyarlar);
-    if (ayarlarCloseBtn) ayarlarCloseBtn.addEventListener('click', closeAyarlar);
-});
-  </script>
-</body>
+        const calendar = new FullCalendar.Calendar(calendarEl, {
+          locale: "tr",
+          initialView: "dayGridMonth",
+          headerToolbar: {
+            left: "prev,next today",
+            center: "title",
+            right: "dayGridMonth,timeGridWeek,listWeek",
+          },
+          events: [
+            { title: "Gönüllü Kahvaltısı", start: "2025-09-25T10:00:00" },
+            { title: "Yazılım Atölyesi", start: "2025-09-15" },
+          ],
+          editable: true,
+        });
+        calendar.render();
+      }
+
+      function initGrafikler() {
+        // Chart.js ve diğer grafikler burada
+        console.log("Grafikler init edildi.");
+      }
+
+      function initUyeModal() {
+        console.log("Üye modal init edildi.");
+      }
+    </script>
+  </body>
 </html>

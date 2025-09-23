@@ -1,11 +1,12 @@
+require('dotenv').config();
 const express = require('express');
 const bodyParser = require('body-parser');
 const cors = require('cors');
-const path = require('path'); 
-
+const path = require('path');
+const { pool, testConnection } = require('./src/db'); // db.js'den import et
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.SERVER_PORT || 3000;
 
 // Middleware
 app.use(cors());
@@ -13,21 +14,42 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 
-// Rotalar
-//app.use('/uyeler', require('./routes/uyeler'));
-//app.use('/gonulluler', require('./routes/gonulluler'));
-//app.use('/etkinlikler', require('./routes/etkinlikler'));
-//app.use('/projeler', require('./routes/projeler'));
-//app.use('/bagislar', require('./routes/bagislar'));
-//app.use('/burslar', require('./routes/burslar'));
-//app.use('/giderler', require('./routes/giderler'));
-//app.use('/kullanicilar', require('./routes/kullanicilar'));
+// Uygulama başlarken DB test et
+app.listen(PORT, async () => {
+  console.log(`🚀 Sunucu çalışıyor: http://localhost:${PORT}`);
+  
+  // DB bağlantısını test et
+  const isConnected = await testConnection();
+  if (isConnected) {
+    console.log('🎉 Uygulama ve veritabanı bağlantısı hazır!');
+  } else {
+    console.log('⚠️  Uygulama çalışıyor ama DB bağlantısı yok!');
+  }
+});
 
+// DB test route'u
+app.get('/api/test-db', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT NOW() as time');
+    res.json({ 
+      success: true, 
+      message: '✅ DB bağlantısı başarılı',
+      time: result.rows[0].time 
+    });
+  } catch (err) {
+    res.status(500).json({ 
+      success: false, 
+      message: '❌ DB bağlantı hatası',
+      error: err.message 
+    });
+  }
+});
 
+// Diğer route'lar...
 app.get("/", (req, res) => {
     res.redirect("/login.html");
 });
-// Login post isteğini yönetir
+
 app.post("/login", (req, res) => {
     const { email, password } = req.body;
 
@@ -40,7 +62,13 @@ app.post("/login", (req, res) => {
     }
 });
 
-// Server başlat
-app.listen(PORT, () => {
-  console.log(`🚀 Sunucu çalışıyor: http://localhost:${PORT}`);
+// Global hata yakalama middleware'i
+app.use((err, req, res, next) => {
+    console.error("Global hata yakalandı:", err.stack);
+    res.status(err.statusCode || 500).json({
+        success: false,
+        message: err.message || "Sunucu hatası",
+        error: process.env.NODE_ENV === 'production' ? {} : err.stack
+    });
 });
+

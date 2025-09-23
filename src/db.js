@@ -1,24 +1,34 @@
-const mysql = require("mysql2/promise");
 
-const pool = mysql.createPool({
-  host: "localhost",
-  user: "root",        // XAMPP default kullanıcı
-  password: "",        // şifre boşsa boş bırak
-  database: "genc_hareket",
-  waitForConnections: true,
-  connectionLimit: 10, // aynı anda max 10 bağlantı
-  queueLimit: 0
+const { Pool } = require("pg");
+
+const pool = new Pool({
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  database: process.env.DB_NAME,
+  password: String(process.env.DB_PASSWORD),
+  port: Number(process.env.DB_PORT),  
+  max: 10,
+  idleTimeoutMillis: 30000,
+  connectionTimeoutMillis: 2000,
 });
 
-// Bağlantıyı test et
-(async () => {
-  try {
-    const conn = await pool.getConnection();
-    console.log("✅ MySQL veritabanına bağlanıldı.");
-    conn.release(); // bağlantıyı geri bırak
-  } catch (err) {
-    console.error("❌ MySQL bağlantı hatası:", err);
-  }
-})();
+pool.on('error', (err, client) => {
+  console.error('❌ Veritabanı havuzunda beklenmedik hata', err);
+  // İstemciyi serbest bırak (isteğe bağlı, havuz zaten halleder)
+  // client.release();
+});
 
-module.exports = pool;
+// Test fonksiyonunu oluştur
+async function testConnection() {
+  try {
+    const client = await pool.connect();
+    console.log("✅ PostgreSQL veritabanına bağlanıldı.");
+    client.release();
+    return true;
+  } catch (err) {
+    console.error("❌ PostgreSQL bağlantı hatası:", err);
+    return false;
+  }
+}
+
+module.exports = { pool, testConnection };

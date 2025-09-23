@@ -1,7 +1,7 @@
 <section class="bg-white page-content-bg rounded-[15px] p-6 h-full flex flex-col">
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-center mb-6">
         <h1 class="text-2xl font-bold">Üye Listesi</h1>
-        <button id="open-modal-btn" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors shadow-sm">
+        <button id="open-modal-btn" class="btn-brand text-white px-4 py-2 rounded-lg transition-colors shadow-sm w-full sm:w-auto justify-center">
             <i class="fas fa-plus mr-2"></i>Yeni Üye Ekle
         </button>
     </div>
@@ -28,7 +28,7 @@
 
 <div id="add-member-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 invisible opacity-0 transition-opacity duration-300 ease-in-out">
     
-    <div id="modal-panel" class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl flex flex-col transform scale-95 opacity-0 transition-all duration-300 ease-in-out max-h-[90vh]">
+    <div id="modal-panel" class="bg-white rounded-2xl shadow-2xl w-full max-w-[95vw] md:max-w-3xl flex flex-col transform scale-95 opacity-0 transition-all duration-300 ease-in-out max-h-[90vh]">
         
         <div class="flex justify-between items-center p-5 border-b flex-shrink-0">
             <h2 class="text-xl font-semibold text-slate-700">Yeni Üye Kaydı</h2>
@@ -37,7 +37,7 @@
             </button>
         </div>
 
-        <div class="p-6 overflow-y-auto flex-grow bg-slate-50">
+        <div class="p-4 sm:p-6 overflow-y-auto flex-grow bg-slate-50">
             <form id="add-member-form" class="space-y-8" novalidate>
                 
                 <div class="p-6 bg-white rounded-lg shadow-sm">
@@ -46,7 +46,7 @@
                         <div class="md:col-span-1 flex flex-col items-center">
                             <label class="block text-sm font-medium text-gray-700 mb-2">Profil Fotoğrafı</label>
                             <div class="relative group">
-                                <img id="image-preview" src="https://via.placeholder.com/128" class="w-32 h-32 rounded-full object-cover border-4 border-gray-200 group-hover:border-green-500 transition-all">
+                                <img id="image-preview" src="images/placeholder.png" class="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32 rounded-full object-cover border-4 border-gray-200 group-hover:border-green-500 transition-all max-w-full">
                                 <label for="profile-picture-input" class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 flex items-center justify-center rounded-full cursor-pointer transition-all">
                                     <i class="fas fa-camera text-white text-2xl opacity-0 group-hover:opacity-100 transition-opacity"></i>
                                 </label>
@@ -58,13 +58,13 @@
                                 <label for="ad-soyad" class="block text-sm font-medium text-gray-700 mb-1">Ad Soyad <span class="text-red-500">*</span></label>
                                 <div class="relative">
                                     <i class="fas fa-user absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                                    <input type="text" id="ad-soyad" name="ad-soyad" required class="pl-10 mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+                                    <input type="text" id="ad-soyad" name="ad-soyad" required class="pl-10 mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-gray-400 focus:border-green-500">
                                 </div>
                                 <div class="error-message text-red-500 text-xs mt-1 hidden">Bu alan zorunludur.</div>
                             </div>
                             <div>
                                 <label for="dogum-tarihi" class="block text-sm font-medium text-gray-700 mb-1">Doğum Tarihi <span class="text-red-500">*</span></label>
-                                <input type="date" id="dogum-tarihi" name="dogum-tarihi" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+                                <input type="date" id="dogum-tarihi" name="dogum-tarihi" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-gray-400 focus:border-green-500">
                                 <div class="error-message text-red-500 text-xs mt-1 hidden">Bu alan zorunludur.</div>
                             </div>
                             <div>
@@ -110,7 +110,7 @@
                             <label for="telefon" class="block text-sm font-medium text-gray-700 mb-1">Telefon Numarası <span class="text-red-500">*</span></label>
                             <div class="relative">
                                 <i class="fas fa-phone absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                                <input type="tel" id="telefon" name="telefon" required placeholder="555 123 4567" class="pl-10 mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+                                <input type="tel" id="telefon" name="telefon" required placeholder="555 123 4567" class="pl-10 mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-gray-400 focus:border-green-500">
                             </div>
                             <div class="error-message text-red-500 text-xs mt-1 hidden">Bu alan zorunludur.</div>
                         </div>
@@ -118,7 +118,7 @@
                             <label for="email" class="block text-sm font-medium text-gray-700 mb-1">E-posta Adresi</label>
                             <div class="relative">
                                 <i class="fas fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                                <input type="email" id="email" name="email" class="pl-10 mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-green-500 focus:border-green-500">
+                                <input type="email" id="email" name="email" class="pl-10 mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2 focus:ring-gray-400 focus:border-green-500">
                             </div>
                         </div>
                     </div>
@@ -151,9 +151,9 @@
             </form>
         </div>
         
-        <div class="flex justify-end items-center gap-3 p-5 border-t bg-white flex-shrink-0 rounded-b-2xl">
+        <div class="flex flex-col sm:flex-row sm:justify-end sm:items-center gap-3 p-4 sm:p-5 border-t bg-white flex-shrink-0 rounded-b-2xl">
             <button class="close-modal-btn bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300">İptal</button>
-            <button type="submit" form="add-member-form" id="submit-button" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 w-36 flex items-center justify-center">
+            <button type="submit" form="add-member-form" id="submit-button" class="btn-brand text-white px-4 py-2 rounded-lg w-full sm:w-36 flex items-center justify-center">
                 <span class="button-text">Üyeyi Kaydet</span>
                 <i class="fas fa-spinner fa-spin ml-2 button-spinner hidden"></i>
             </button>
@@ -207,7 +207,7 @@ function initUyeListesi() {
         setTimeout(() => {
             modal.classList.add('invisible');
             if (addMemberForm) addMemberForm.reset();
-            if (imagePreview) imagePreview.src = 'https://via.placeholder.com/128';
+            if (imagePreview) imagePreview.src = 'images/placeholder.png';
             clearFormErrors();
             resetSubmitButton();
         }, 200);
